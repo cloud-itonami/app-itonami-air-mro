@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-air-mro-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiAirMro",
+  "ontologySha256": "58fdd2e98675b20e23f81300d3c38dbc9de3568e17bd05f503d3653f298525fc",
+  "ontologyMetadataSha256": "7f0c7cee83cb89c7d607897fce3546c8d6ba13b7b8bd4cd577b2fcda8c4b8524",
+  "sdkTreeSha256": "22440d5175575cfb238362bcc99b80f2df7acf3ae0deff2060aa31bf4c60b4b7",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "25623f4c98a717d679f180107bc831d67409520ed01ea4abdf8e62b093de231f"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "f135448d33a72fd13bd864d4ac6336ed7e05b04041e778ed8db763454e51e8a6"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "9dc2bd77c52935a7db535ee3f48c84f14a96b6dc668271d20d7645ca04d5b2aa"
+    },
+    {
+      "path": "sdk/ontology/actions/createWorkOrder.ts",
+      "sha256": "2f143bc06c069e0c8c5875bbd798b441c2477b8bb3dc8bc13fa29c1da6cd80d6"
+    },
+    {
+      "path": "sdk/ontology/actions/recordAirworthinessCheck.ts",
+      "sha256": "cc306cb7c457665511b338bad781ce6b60ae7ecd8e1cd62b410ef9d854654387"
+    },
+    {
+      "path": "sdk/ontology/actions/registerWorkerBundle.ts",
+      "sha256": "31f756020f1b6f06454961e6558fa67fdbc9bbd2321407fd94b37910363c6f7c"
+    },
+    {
+      "path": "sdk/ontology/actions/updateWorkOrderStatus.ts",
+      "sha256": "406e88ee16003fcbbb37e3b5fb61225d4207432449894e5b8c4c9340525b6b29"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyMigration.ts",
+      "sha256": "aa8d5c2ffa34b0b98066916073ed2bd71d0140448d359305aea175d3dba364c7"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "b4792e1b8e5f2fcf0b1406a12e5b6344420f96d4f3891e6c4e16f0555a973f6f"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "2301da390eeddcd6b132af03bb313c25c0de4445eaaf230bf21edfe032f4c991"
+    },
+    {
+      "path": "sdk/ontology/objects/AirworthinessCheck.ts",
+      "sha256": "a3060978b1a0f5138eb95c62eff7fe2ae847cc0407cf5618320277f530177f71"
+    },
+    {
+      "path": "sdk/ontology/objects/ComponentRecord.ts",
+      "sha256": "dbd4791b3385784281942694b21d28ef87e5b08c3a0d26a284b1ed74b1041ed8"
+    },
+    {
+      "path": "sdk/ontology/objects/MigrationRecord.ts",
+      "sha256": "3881fe02326b732f322dad5f274b1d6e8613ee2b77ec1598abb4e6376ec037b4"
+    },
+    {
+      "path": "sdk/ontology/objects/RouteHandler.ts",
+      "sha256": "1f6b8d48ab41f3db754ca76763192ca0379a1927cc3a17d91c866819d7c19582"
+    },
+    {
+      "path": "sdk/ontology/objects/WorkOrder.ts",
+      "sha256": "e2eb5c39b4ce8ebd639ffb9dddbf0c4c4d0ac3bdab3712ba06fb0175eaf5f810"
+    },
+    {
+      "path": "sdk/ontology/objects/WorkerBundle.ts",
+      "sha256": "c5e080f10d72ac3d4926c47d843593a8ae2e53b869f04cf678463380db024f01"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
