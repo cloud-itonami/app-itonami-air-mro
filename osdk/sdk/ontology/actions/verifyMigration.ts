@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyMigration {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    adrId: {
-      displayName: 'AdrId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -41,17 +41,11 @@ export namespace verifyMigration {
       nullable: false;
       type: 'string';
     };
-    filesAffected: {
-      displayName: 'FilesAffected';
+    filesMigrated: {
+      displayName: 'FilesMigrated';
       multiplicity: false;
       nullable: true;
       type: 'integer';
-    };
-    fromStack: {
-      displayName: 'FromStack';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -59,20 +53,38 @@ export namespace verifyMigration {
       nullable: false;
       type: 'string';
     };
-    isVerified: {
-      displayName: 'IsVerified';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
     migrationDate: {
       displayName: 'MigrationDate';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    toStack: {
-      displayName: 'ToStack';
+    migrationId: {
+      displayName: 'MigrationId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceRuntime: {
+      displayName: 'SourceRuntime';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    targetRuntime: {
+      displayName: 'TargetRuntime';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -89,13 +101,19 @@ export namespace verifyMigration {
       nullable: false;
       type: 'string';
     };
+    verificationPassed: {
+      displayName: 'VerificationPassed';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
   };
 
   /**
-   * Marks a migration record as verified after verify-docs-claims passes, confirming bundle/main/namespace alignment.
+   * Runs post-migration verification and updates the verificationPassed flag and validation digest.
    */
   export interface Params {
-    readonly adrId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,27 +123,33 @@ export namespace verifyMigration {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly filesAffected?: ActionParam.PrimitiveType<'integer'> | null;
-
-    readonly fromStack: ActionParam.PrimitiveType<'string'>;
+    readonly filesMigrated?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
-
     readonly migrationDate?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly toStack: ActionParam.PrimitiveType<'string'>;
+    readonly migrationId: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceRuntime: ActionParam.PrimitiveType<'string'>;
+
+    readonly targetRuntime: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly verificationPassed?: ActionParam.PrimitiveType<'boolean'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a migration record as verified after verify-docs-claims passes, confirming bundle/main/namespace alignment.
+     * Runs post-migration verification and updates the verificationPassed flag and validation digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyMigration.Params,
@@ -140,30 +164,33 @@ export namespace verifyMigration {
 }
 
 /**
- * Marks a migration record as verified after verify-docs-claims passes, confirming bundle/main/namespace alignment.
+ * Runs post-migration verification and updates the verificationPassed flag and validation digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} adrId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"integer">} [filesAffected]
- * @param {ActionParam.PrimitiveType<"string">} fromStack
+ * @param {ActionParam.PrimitiveType<"integer">} [filesMigrated]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
  * @param {ActionParam.PrimitiveType<"timestamp">} [migrationDate]
- * @param {ActionParam.PrimitiveType<"string">} toStack
+ * @param {ActionParam.PrimitiveType<"string">} migrationId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceRuntime
+ * @param {ActionParam.PrimitiveType<"string">} targetRuntime
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"boolean">} [verificationPassed]
  */
 export interface verifyMigration extends ActionDefinition<verifyMigration.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyMigration';
-    description: 'Marks a migration record as verified after verify-docs-claims passes, confirming bundle/main/namespace alignment.';
+    description: 'Runs post-migration verification and updates the verificationPassed flag and validation digest.';
     displayName: 'Verify Migration';
     modifiedEntities: {
       MigrationRecord: {

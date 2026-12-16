@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WorkOrder } from './WorkOrder.js';
 import type { ComponentRecord } from './ComponentRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,7 +17,9 @@ import type {
 
 export namespace AirworthinessCheck {
   export type PropertyKeys =
-    | 'checkedAt'
+    | 'canonicalTargetId'
+    | 'certificateNumber'
+    | 'checkDate'
     | 'checkType'
     | 'createdAt'
     | 'egressPermitted'
@@ -27,23 +28,35 @@ export namespace AirworthinessCheck {
     | 'findingsCount'
     | 'governanceStatus'
     | 'inspectorId'
-    | 'isGrounded'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'result'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly componentRecords: $SingleLinkAccessor<ComponentRecord>;
-    readonly workOrders: $SingleLinkAccessor<WorkOrder>;
+    readonly checkedComponentRecords: $SingleLinkAccessor<ComponentRecord>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CheckedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly checkedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CertificateNumber'
+     */
+    readonly certificateNumber: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CheckDate'
+     */
+    readonly checkDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -95,9 +108,15 @@ export namespace AirworthinessCheck {
     /**
      *   property status: active
      *
-     *   display name: 'IsGrounded'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isGrounded: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +165,7 @@ export interface AirworthinessCheck extends $ObjectTypeDefinition {
     strictProps: AirworthinessCheck.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AirworthinessCheck';
-    description: 'An airworthiness verification event confirming that an aircraft or component meets regulatory airworthiness standards.';
+    description: 'A certification event verifying that an aircraft or component meets airworthiness standards.';
     displayName: 'Airworthiness Check';
     icon: {
       type: 'blueprint';
@@ -155,14 +174,13 @@ export interface AirworthinessCheck extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      componentRecords: $ObjectMetadata.Link<ComponentRecord, false>;
-      workOrders: $ObjectMetadata.Link<WorkOrder, false>;
+      checkedComponentRecords: $ObjectMetadata.Link<ComponentRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,9 +189,21 @@ export interface AirworthinessCheck extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CheckedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      checkedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CertificateNumber'
+       */
+      certificateNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CheckDate'
+       */
+      checkDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -225,9 +255,15 @@ export interface AirworthinessCheck extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsGrounded'
+       *   display name: 'OntologyVerificationState'
        */
-      isGrounded: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

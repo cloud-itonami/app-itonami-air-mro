@@ -1,8 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { WorkerBundle } from './WorkerBundle.js';
 import type { ComponentRecord } from './ComponentRecord.js';
-import type { AirworthinessCheck } from './AirworthinessCheck.js';
+import type { RouteHandler } from './RouteHandler.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,22 +22,28 @@ import type {
 export namespace WorkOrder {
   export type PropertyKeys =
     | 'aircraftRegistration'
+    | 'canonicalTargetId'
+    | 'completedDate'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
+    | 'estimatedHours'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isAirworthinessCritical'
-    | 'maintenanceCategory'
-    | 'priority'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'scheduledDate'
     | 'status'
     | 'updatedAt'
     | 'validationDigest'
     | 'workOrderNumber';
 
   export interface Links {
-    readonly airworthinessChecks: AirworthinessCheck.ObjectSet;
-    readonly componentRecords: ComponentRecord.ObjectSet;
+    readonly assignedWorkOrders: WorkerBundle.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly coveredComponents: ComponentRecord.ObjectSet;
+    readonly processingRouteHandlers: $SingleLinkAccessor<RouteHandler>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
@@ -44,6 +53,18 @@ export namespace WorkOrder {
      *   display name: 'AircraftRegistration'
      */
     readonly aircraftRegistration: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletedDate'
+     */
+    readonly completedDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -65,6 +86,12 @@ export namespace WorkOrder {
     /**
      *   property status: active
      *
+     *   display name: 'EstimatedHours'
+     */
+    readonly estimatedHours: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -77,21 +104,21 @@ export namespace WorkOrder {
     /**
      *   property status: active
      *
-     *   display name: 'IsAirworthinessCritical'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isAirworthinessCritical: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MaintenanceCategory'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly maintenanceCategory: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Priority'
+     *   display name: 'ScheduledDate'
      */
-    readonly priority: $PropType['integer'] | undefined;
+    readonly scheduledDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +173,7 @@ export interface WorkOrder extends $ObjectTypeDefinition {
     strictProps: WorkOrder.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WorkOrder';
-    description: 'A maintenance work order record surfaced through the appview BFF, representing a task to service, repair, or overhaul an aircraft component.';
+    description: 'A maintenance work order for an aircraft or component, tracking the lifecycle from creation through completion.';
     displayName: 'Work Order';
     icon: {
       type: 'blueprint';
@@ -155,14 +182,17 @@ export interface WorkOrder extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      airworthinessChecks: $ObjectMetadata.Link<AirworthinessCheck, true>;
-      componentRecords: $ObjectMetadata.Link<ComponentRecord, true>;
+      assignedWorkOrders: $ObjectMetadata.Link<WorkerBundle, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      coveredComponents: $ObjectMetadata.Link<ComponentRecord, true>;
+      processingRouteHandlers: $ObjectMetadata.Link<RouteHandler, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -174,6 +204,18 @@ export interface WorkOrder extends $ObjectTypeDefinition {
        *   display name: 'AircraftRegistration'
        */
       aircraftRegistration: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletedDate'
+       */
+      completedDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -195,6 +237,12 @@ export interface WorkOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EstimatedHours'
+       */
+      estimatedHours: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -207,21 +255,21 @@ export interface WorkOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsAirworthinessCritical'
+       *   display name: 'OntologyVerificationState'
        */
-      isAirworthinessCritical: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MaintenanceCategory'
+       *   display name: 'RepositoryAnchorId'
        */
-      maintenanceCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Priority'
+       *   display name: 'ScheduledDate'
        */
-      priority: $PropertyDef<'integer', 'nullable', 'single'>;
+      scheduledDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

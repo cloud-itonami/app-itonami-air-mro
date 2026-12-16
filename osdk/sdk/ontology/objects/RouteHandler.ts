@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WorkerBundle } from './WorkerBundle.js';
+import type { WorkOrder } from './WorkOrder.js';
 import type { MigrationRecord } from './MigrationRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,26 +18,35 @@ import type {
 
 export namespace RouteHandler {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'handlerName'
-    | 'isTested'
-    | 'lastModified'
-    | 'migrationStatus'
-    | 'sourceFile'
-    | 'testFile'
+    | 'handlerNamespace'
+    | 'httpMethod'
+    | 'invocationCount'
+    | 'isRegistered'
+    | 'lastInvoked'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'routePath'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly migrationRecords: $SingleLinkAccessor<MigrationRecord>;
-    readonly workerBundles: WorkerBundle.ObjectSet;
+    readonly processedWorkOrders: WorkOrder.ObjectSet;
+    readonly verifyingMigrationRecords: $SingleLinkAccessor<MigrationRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -71,39 +80,51 @@ export namespace RouteHandler {
     /**
      *   property status: active
      *
-     *   display name: 'HandlerName'
+     *   display name: 'HandlerNamespace'
      */
-    readonly handlerName: $PropType['string'] | undefined;
+    readonly handlerNamespace: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsTested'
+     *   display name: 'HttpMethod'
      */
-    readonly isTested: $PropType['boolean'] | undefined;
+    readonly httpMethod: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastModified'
+     *   display name: 'InvocationCount'
      */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly invocationCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MigrationStatus'
+     *   display name: 'IsRegistered'
      */
-    readonly migrationStatus: $PropType['string'] | undefined;
+    readonly isRegistered: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceFile'
+     *   display name: 'LastInvoked'
      */
-    readonly sourceFile: $PropType['string'] | undefined;
+    readonly lastInvoked: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TestFile'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly testFile: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RoutePath'
+     */
+    readonly routePath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +167,7 @@ export interface RouteHandler extends $ObjectTypeDefinition {
     strictProps: RouteHandler.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RouteHandler';
-    description: 'A pure decision function in .cljc that determines which handler responds to an incoming XRPC request, testable without a browser.';
+    description: 'A registered route handler in the XRPC/MCP router that dispatches incoming requests to the appropriate maintenance operation.';
     displayName: 'Route Handler';
     icon: {
       type: 'blueprint';
@@ -155,19 +176,25 @@ export interface RouteHandler extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      migrationRecords: $ObjectMetadata.Link<MigrationRecord, false>;
-      workerBundles: $ObjectMetadata.Link<WorkerBundle, true>;
+      processedWorkOrders: $ObjectMetadata.Link<WorkOrder, true>;
+      verifyingMigrationRecords: $ObjectMetadata.Link<MigrationRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,39 +228,51 @@ export interface RouteHandler extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HandlerName'
+       *   display name: 'HandlerNamespace'
        */
-      handlerName: $PropertyDef<'string', 'nullable', 'single'>;
+      handlerNamespace: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsTested'
+       *   display name: 'HttpMethod'
        */
-      isTested: $PropertyDef<'boolean', 'nullable', 'single'>;
+      httpMethod: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastModified'
+       *   display name: 'InvocationCount'
        */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      invocationCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MigrationStatus'
+       *   display name: 'IsRegistered'
        */
-      migrationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      isRegistered: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceFile'
+       *   display name: 'LastInvoked'
        */
-      sourceFile: $PropertyDef<'string', 'nullable', 'single'>;
+      lastInvoked: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TestFile'
+       *   display name: 'OntologyVerificationState'
        */
-      testFile: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RoutePath'
+       */
+      routePath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
