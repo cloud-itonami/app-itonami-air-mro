@@ -2,115 +2,141 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.airmroappview.ontology
+(ontology cloud.itonami.airmro.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-air-mro")
-  (:iri-base "https://itonami.cloud/ns/air-mro-appview#")
+  (:iri-base "https://itonami.cloud/ns/air-mro#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :air-mro-appview/WorkOrder
+  (class :air-mro/WorkOrder
     (:extends [:kotoba/Resource])
-    (:implements [:air-mro-appview/DomainGovernedArtifact])
-    (:primary-key :air-mro-appview/entityId)
-    (:required [:air-mro-appview/entityId :air-mro-appview/workOrderNumber :air-mro-appview/aircraftRegistration :air-mro-appview/maintenanceCategory :air-mro-appview/status :air-mro-appview/priority :air-mro-appview/isAirworthinessCritical])
-    (:invariant "A work order must transition through open → in-progress → closed; no direct skip from open to closed is permitted.")
-    (:meaning "governs the state transitions of a maintenance work order from creation through completion"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :air-mro/entityId)
+    (:required [:air-mro/entityId :air-mro/workOrderNumber :air-mro/status :air-mro/aircraftRegistration :air-mro/scheduledDate :air-mro/completedDate :air-mro/estimatedHours])
+    (:invariant "A work order must transition through open → in-progress → completed; cancelled is reachable from open or in-progress but not from completed.")
+    (:meaning "governs the state machine of a maintenance work order"))
 
-  (class :air-mro-appview/ComponentRecord
+  (class :air-mro/ComponentRecord
     (:extends [:kotoba/Resource])
-    (:implements [:air-mro-appview/DomainGovernedArtifact])
-    (:primary-key :air-mro-appview/entityId)
-    (:required [:air-mro-appview/entityId :air-mro-appview/partNumber :air-mro-appview/serialNumber :air-mro-appview/componentType :air-mro-appview/lifecycleHours :air-mro-appview/lifecycleCycles :air-mro-appview/isServiceable])
-    (:invariant "If isAirworthinessCritical is true on a WorkOrder, at least one AirworthinessCheck with result 'pass' must exist before the work order can b")
-    (:meaning "enforces that no aircraft may be returned to service without a passing airworthiness check linked to its work order"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :air-mro/entityId)
+    (:required [:air-mro/entityId :air-mro/serialNumber :air-mro/partNumber :air-mro/componentName :air-mro/installedOn :air-mro/removedOn :air-mro/totalCycles])
+    (:invariant "Every component record must have a serial number and part number; totalCycles and totalHours must be non-negative.")
+    (:meaning "ensures full lifecycle traceability of aircraft components"))
 
-  (class :air-mro-appview/AirworthinessCheck
+  (class :air-mro/AirworthinessCheck
     (:extends [:kotoba/Resource])
-    (:implements [:air-mro-appview/DomainGovernedArtifact])
-    (:primary-key :air-mro-appview/entityId)
-    (:required [:air-mro-appview/entityId :air-mro-appview/checkType :air-mro-appview/result :air-mro-appview/inspectorId :air-mro-appview/findingsCount :air-mro-appview/isGrounded :air-mro-appview/checkedAt])
-    (:invariant "WorkerBundle.bundlePath must match wrangler.jsonc main, and sourceNamespace must match the shadow-cljs :export directive; any mismatch inval")
-    (:meaning "ensures that the deployed bundle's main entry, shadow-cljs output-dir, and exported namespace are mutually consistent"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :air-mro/entityId)
+    (:required [:air-mro/entityId :air-mro/checkType :air-mro/checkDate :air-mro/result :air-mro/certificateNumber :air-mro/inspectorId :air-mro/findingsCount])
+    (:invariant "An airworthiness check with result 'fail' must not produce a certificateNumber; isCertified is true only when result is 'pass'.")
+    (:meaning "validates that aircraft and components meet regulatory airworthiness standards"))
 
-  (class :air-mro-appview/WorkerBundle
+  (class :air-mro/WorkerBundle
     (:extends [:kotoba/Resource])
-    (:implements [:air-mro-appview/DomainGovernedArtifact])
-    (:primary-key :air-mro-appview/entityId)
-    (:required [:air-mro-appview/entityId :air-mro-appview/bundlePath :air-mro-appview/sourceNamespace :air-mro-appview/buildTool :air-mro-appview/targetFormat :air-mro-appview/isDeployed :air-mro-appview/compatibilityDate])
-    (:invariant "A MigrationRecord with isVerified=true must have filesAffected > 0 and migrationDate set; unverified records must not be referenced by activ")
-    (:meaning "tracks and validates that a stack migration (e.g. TypeScript/Svelte → ClojureScript) left no orphaned artifacts in the tree"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :air-mro/entityId)
+    (:required [:air-mro/entityId :air-mro/workerName :air-mro/licenseNumber :air-mro/qualificationLevel :air-mro/registeredDate :air-mro/activeAssignments :air-mro/isCertified])
+    (:invariant "A worker bundle with isCertified false must not be linked to any AirworthinessCheck via a work order.")
+    (:meaning "enforces that only certified workers can be assigned to airworthiness-critical tasks"))
 
-  (class :air-mro-appview/RouteHandler
+  (class :air-mro/MigrationRecord
     (:extends [:kotoba/Resource])
-    (:implements [:air-mro-appview/DomainGovernedArtifact])
-    (:primary-key :air-mro-appview/entityId)
-    (:required [:air-mro-appview/entityId :air-mro-appview/handlerName :air-mro-appview/sourceFile :air-mro-appview/isTested :air-mro-appview/testFile :air-mro-appview/migrationStatus :air-mro-appview/lastModified])
-    (:invariant "Every ComponentRecord with isServiceable=true must have a nextDueDate in the future; expired components must be flagged non-serviceable.")
-    (:meaning "maintains the chain of custody from component serial number through work orders and airworthiness checks"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :air-mro/entityId)
+    (:required [:air-mro/entityId :air-mro/migrationId :air-mro/sourceRuntime :air-mro/targetRuntime :air-mro/migrationDate :air-mro/filesMigrated :air-mro/verificationPassed])
+    (:invariant "A migration record with verificationPassed true must have a non-empty validationDigest; filesMigrated must be greater than zero.")
+    (:meaning "guarantees that runtime migrations are verified and reproducible"))
 
-  (class :air-mro-appview/MigrationRecord
+  (class :air-mro/RouteHandler
     (:extends [:kotoba/Resource])
-    (:implements [:air-mro-appview/DomainGovernedArtifact])
-    (:primary-key :air-mro-appview/entityId)
-    (:required [:air-mro-appview/entityId :air-mro-appview/adrId :air-mro-appview/fromStack :air-mro-appview/toStack :air-mro-appview/migrationDate :air-mro-appview/isVerified :air-mro-appview/filesAffected])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A record of a codebase migration event, such as the TypeScript/Svelte to ClojureScript appview migration, with verification status."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :air-mro/entityId)
+    (:required [:air-mro/entityId :air-mro/routePath :air-mro/handlerNamespace :air-mro/httpMethod :air-mro/isRegistered :air-mro/lastInvoked :air-mro/invocationCount])
+    (:invariant "A route handler with isRegistered false must have invocationCount frozen at its last registered value.")
+    (:meaning "ensures only registered route handlers receive incoming XRPC requests"))
 
-  (relation :air-mro-appview/workOrderComponent
-    (:from :air-mro-appview/WorkOrder)
-    (:to :air-mro-appview/ComponentRecord)
-    (:foreign-key :air-mro-appview/entityId))
+  (relation :air-mro/workOrderAssignedToWorker
+    (:from :air-mro/WorkOrder)
+    (:to :air-mro/WorkerBundle)
+    (:foreign-key :air-mro/entityId))
 
-  (relation :air-mro-appview/workOrderAirworthinessCheck
-    (:from :air-mro-appview/WorkOrder)
-    (:to :air-mro-appview/AirworthinessCheck)
-    (:foreign-key :air-mro-appview/entityId))
+  (relation :air-mro/workOrderCoversComponent
+    (:from :air-mro/WorkOrder)
+    (:to :air-mro/ComponentRecord)
+    (:foreign-key :air-mro/entityId))
 
-  (relation :air-mro-appview/routeHandlerWorkerBundle
-    (:from :air-mro-appview/RouteHandler)
-    (:to :air-mro-appview/WorkerBundle)
-    (:foreign-key :air-mro-appview/entityId))
+  (relation :air-mro/componentHasAirworthinessCheck
+    (:from :air-mro/ComponentRecord)
+    (:to :air-mro/AirworthinessCheck)
+    (:foreign-key :air-mro/entityId))
 
-  (relation :air-mro-appview/migrationRecordRouteHandler
-    (:from :air-mro-appview/MigrationRecord)
-    (:to :air-mro-appview/RouteHandler)
-    (:foreign-key :air-mro-appview/entityId))
+  (relation :air-mro/routeHandlerProcessesWorkOrder
+    (:from :air-mro/RouteHandler)
+    (:to :air-mro/WorkOrder)
+    (:foreign-key :air-mro/entityId))
 
-  (relation :air-mro-appview/componentRecordAirworthinessCheck
-    (:from :air-mro-appview/ComponentRecord)
-    (:to :air-mro-appview/AirworthinessCheck)
-    (:foreign-key :air-mro-appview/entityId))
+  (relation :air-mro/migrationRecordVerifiedByRouteHandler
+    (:from :air-mro/MigrationRecord)
+    (:to :air-mro/RouteHandler)
+    (:foreign-key :air-mro/entityId))
 
-  (action :air-mro-appview/create-work-order
-    (:target :air-mro-appview/WorkOrder)
+  (cross-relation :air-mro/airMroToRepositoryAnchor
+    (:from :air-mro/WorkOrder)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :air-mro/repositoryAnchorId))
+
+  (cross-relation :air-mro/airMroToCanonicalParent
+    (:from :air-mro/WorkOrder)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :air-mro/canonicalTargetId))
+
+  (action :air-mro/create-work-order
+    (:target :air-mro/WorkOrder)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new maintenance work order record with initial status and airworthiness flag."))
+    (:meaning "Creates a new maintenance work order with initial status, scheduled date, and aircraft registration."))
 
-  (action :air-mro-appview/update-work-order-status
-    (:target :air-mro-appview/WorkOrder)
+  (action :air-mro/update-work-order-status
+    (:target :air-mro/WorkOrder)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Transitions a work order between open, in-progress, and closed states."))
+    (:meaning "Transitions a work order between lifecycle states (open, in-progress, completed, cancelled)."))
 
-  (action :air-mro-appview/record-airworthiness-check
-    (:target :air-mro-appview/AirworthinessCheck)
+  (action :air-mro/record-airworthiness-check
+    (:target :air-mro/AirworthinessCheck)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Logs a completed airworthiness verification with result, inspector, and grounding decision."))
+    (:meaning "Records a new airworthiness certification event with inspector, result, and findings."))
 
-  (action :air-mro-appview/register-worker-bundle
-    (:target :air-mro-appview/WorkerBundle)
+  (action :air-mro/register-worker-bundle
+    (:target :air-mro/WorkerBundle)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a compiled bundle artifact with its source namespace, build tool, and deployment status."))
+    (:meaning "Registers a new maintenance worker or crew with license and qualification details."))
 
-  (action :air-mro-appview/verify-migration
-    (:target :air-mro-appview/MigrationRecord)
+  (action :air-mro/verify-migration
+    (:target :air-mro/MigrationRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a migration record as verified after verify-docs-claims passes, confirming bundle/main/namespace alignment."))
+    (:meaning "Runs post-migration verification and updates the verificationPassed flag and validation digest."))
+
+  (action :air-mro/deactivate-route-handler
+    (:target :air-mro/RouteHandler)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Sets a route handler to inactive, preventing further request dispatch to it."))
 
 )

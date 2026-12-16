@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-air-mro under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,25 @@ export const objWorkOrder = defineObject({
   apiName: "WorkOrder",
   displayName: "Work Order",
   pluralDisplayName: "Work Orders",
-  description: "A maintenance work order record surfaced through the appview BFF, representing a task to service, repair, or overhaul an aircraft component.",
+  description: "A maintenance work order for an aircraft or component, tracking the lifecycle from creation through completion.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     workOrderNumber: str(),
-    aircraftRegistration: str(),
-    maintenanceCategory: str(),
     status: str(),
-    priority: int(),
-    isAirworthinessCritical: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    aircraftRegistration: str(),
+    scheduledDate: ts(),
+    completedDate: ts(),
+    estimatedHours: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,22 +156,25 @@ export const objComponentRecord = defineObject({
   apiName: "ComponentRecord",
   displayName: "Component Record",
   pluralDisplayName: "Component Records",
-  description: "A tracked aircraft component with lifecycle data, used for traceability and spare-parts management within the MRO domain.",
+  description: "A traceable aircraft component with lifecycle history, serial numbers, and maintenance events.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    partNumber: str(),
     serialNumber: str(),
-    componentType: str(),
-    lifecycleHours: dbl(),
-    lifecycleCycles: int(),
-    isServiceable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    partNumber: str(),
+    componentName: str(),
+    installedOn: ts(),
+    removedOn: ts(),
+    totalCycles: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -134,22 +184,25 @@ export const objAirworthinessCheck = defineObject({
   apiName: "AirworthinessCheck",
   displayName: "Airworthiness Check",
   pluralDisplayName: "Airworthiness Checks",
-  description: "An airworthiness verification event confirming that an aircraft or component meets regulatory airworthiness standards.",
+  description: "A certification event verifying that an aircraft or component meets airworthiness standards.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     checkType: str(),
+    checkDate: ts(),
     result: str(),
+    certificateNumber: str(),
     inspectorId: str(),
     findingsCount: int(),
-    isGrounded: bool(),
-    checkedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -159,47 +212,25 @@ export const objWorkerBundle = defineObject({
   apiName: "WorkerBundle",
   displayName: "Worker Bundle",
   pluralDisplayName: "Worker Bundles",
-  description: "A compiled ClojureScript or TypeScript bundle artifact deployed to Cloudflare Workers, tracked for build provenance and deployment integrity.",
+  description: "A registered maintenance worker or crew bundle with qualifications, certifications, and assignment history.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    bundlePath: str(),
-    sourceNamespace: str(),
-    buildTool: str(),
-    targetFormat: str(),
-    isDeployed: bool(),
-    compatibilityDate: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objRouteHandler = defineObject({
-  apiName: "RouteHandler",
-  displayName: "Route Handler",
-  pluralDisplayName: "Route Handlers",
-  description: "A pure decision function in .cljc that determines which handler responds to an incoming XRPC request, testable without a browser.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    handlerName: str(),
-    sourceFile: str(),
-    isTested: bool(),
-    testFile: str(),
-    migrationStatus: str(),
-    lastModified: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    workerName: str(),
+    licenseNumber: str(),
+    qualificationLevel: str(),
+    registeredDate: ts(),
+    activeAssignments: int(),
+    isCertified: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -209,121 +240,106 @@ export const objMigrationRecord = defineObject({
   apiName: "MigrationRecord",
   displayName: "Migration Record",
   pluralDisplayName: "Migration Records",
-  description: "A record of a codebase migration event, such as the TypeScript/Svelte to ClojureScript appview migration, with verification status.",
+  description: "A record tracking the migration of application artifacts between runtime targets (TypeScript to ClojureScript, SvelteKit to Worker).",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    adrId: str(),
-    fromStack: str(),
-    toStack: str(),
+    migrationId: str(),
+    sourceRuntime: str(),
+    targetRuntime: str(),
     migrationDate: ts(),
-    isVerified: bool(),
-    filesAffected: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    filesMigrated: int(),
+    verificationPassed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkWorkOrderComponent = defineLink({
-  apiName: "workOrderComponent",
+export const objRouteHandler = defineObject({
+  apiName: "RouteHandler",
+  displayName: "Route Handler",
+  pluralDisplayName: "Route Handlers",
+  description: "A registered route handler in the XRPC/MCP router that dispatches incoming requests to the appropriate maintenance operation.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    routePath: str(),
+    handlerNamespace: str(),
+    httpMethod: str(),
+    isRegistered: bool(),
+    lastInvoked: ts(),
+    invocationCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkWorkOrderAssignedToWorker = defineLink({
+  apiName: "workOrderAssignedToWorker",
   one: {
     object: objWorkOrder,
     metadata: {
-      apiName: "componentRecords",
-      displayName: "componentRecords",
-      pluralDisplayName: "componentRecords",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objComponentRecord,
-    metadata: {
-      apiName: "workOrders",
-      displayName: "workOrders",
-      pluralDisplayName: "workOrders",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkWorkOrderAirworthinessCheck = defineLink({
-  apiName: "workOrderAirworthinessCheck",
-  one: {
-    object: objWorkOrder,
-    metadata: {
-      apiName: "airworthinessChecks",
-      displayName: "airworthinessChecks",
-      pluralDisplayName: "airworthinessChecks",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objAirworthinessCheck,
-    metadata: {
-      apiName: "workOrders",
-      displayName: "workOrders",
-      pluralDisplayName: "workOrders",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkRouteHandlerWorkerBundle = defineLink({
-  apiName: "routeHandlerWorkerBundle",
-  one: {
-    object: objRouteHandler,
-    metadata: {
-      apiName: "workerBundles",
-      displayName: "workerBundles",
-      pluralDisplayName: "workerBundles",
+      apiName: "assignedWorkOrders",
+      displayName: "assignedWorkOrders",
+      pluralDisplayName: "assignedWorkOrders",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objWorkerBundle,
     metadata: {
-      apiName: "routeHandlers",
-      displayName: "routeHandlers",
-      pluralDisplayName: "routeHandlers",
+      apiName: "assignedWorkerBundles",
+      displayName: "assignedWorkerBundles",
+      pluralDisplayName: "assignedWorkerBundles",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMigrationRecordRouteHandler = defineLink({
-  apiName: "migrationRecordRouteHandler",
+export const linkWorkOrderCoversComponent = defineLink({
+  apiName: "workOrderCoversComponent",
   one: {
-    object: objMigrationRecord,
+    object: objWorkOrder,
     metadata: {
-      apiName: "routeHandlers",
-      displayName: "routeHandlers",
-      pluralDisplayName: "routeHandlers",
+      apiName: "coveredComponents",
+      displayName: "coveredComponents",
+      pluralDisplayName: "coveredComponents",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objRouteHandler,
+    object: objComponentRecord,
     metadata: {
-      apiName: "migrationRecords",
-      displayName: "migrationRecords",
-      pluralDisplayName: "migrationRecords",
+      apiName: "coveringWorkOrders",
+      displayName: "coveringWorkOrders",
+      pluralDisplayName: "coveringWorkOrders",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkComponentRecordAirworthinessCheck = defineLink({
-  apiName: "componentRecordAirworthinessCheck",
+export const linkComponentHasAirworthinessCheck = defineLink({
+  apiName: "componentHasAirworthinessCheck",
   one: {
     object: objComponentRecord,
     metadata: {
@@ -336,26 +352,118 @@ export const linkComponentRecordAirworthinessCheck = defineLink({
   toMany: {
     object: objAirworthinessCheck,
     metadata: {
-      apiName: "componentRecords",
-      displayName: "componentRecords",
-      pluralDisplayName: "componentRecords",
+      apiName: "checkedComponentRecords",
+      displayName: "checkedComponentRecords",
+      pluralDisplayName: "checkedComponentRecords",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkRouteHandlerProcessesWorkOrder = defineLink({
+  apiName: "routeHandlerProcessesWorkOrder",
+  one: {
+    object: objRouteHandler,
+    metadata: {
+      apiName: "processedWorkOrders",
+      displayName: "processedWorkOrders",
+      pluralDisplayName: "processedWorkOrders",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWorkOrder,
+    metadata: {
+      apiName: "processingRouteHandlers",
+      displayName: "processingRouteHandlers",
+      pluralDisplayName: "processingRouteHandlers",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkMigrationRecordVerifiedByRouteHandler = defineLink({
+  apiName: "migrationRecordVerifiedByRouteHandler",
+  one: {
+    object: objMigrationRecord,
+    metadata: {
+      apiName: "verifiedByHandlers",
+      displayName: "verifiedByHandlers",
+      pluralDisplayName: "verifiedByHandlers",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objRouteHandler,
+    metadata: {
+      apiName: "verifyingMigrationRecords",
+      displayName: "verifyingMigrationRecords",
+      pluralDisplayName: "verifyingMigrationRecords",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "airMroToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "airMroGovernedRecords",
+      displayName: "airMroGovernedRecords",
+      pluralDisplayName: "airMroGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWorkOrder,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "airMroToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "airMroDomainItems",
+      displayName: "airMroDomainItems",
+      pluralDisplayName: "airMroDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWorkOrder,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionCreateWorkOrder = defineCreateObjectAction({
   objectType: objWorkOrder,
   apiName: "create-work-order",
   displayName: "Create Work Order",
-  description: "Creates a new maintenance work order record with initial status and airworthiness flag.",
+  description: "Creates a new maintenance work order with initial status, scheduled date, and aircraft registration.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     workOrderNumber: reqStr(),
+    status: reqStr(),
     aircraftRegistration: reqStr(),
-    maintenanceCategory: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -368,13 +476,13 @@ export const actionUpdateWorkOrderStatus = defineCreateObjectAction({
   objectType: objWorkOrder,
   apiName: "update-work-order-status",
   displayName: "Update Work Order Status",
-  description: "Transitions a work order between open, in-progress, and closed states.",
+  description: "Transitions a work order between lifecycle states (open, in-progress, completed, cancelled).",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     workOrderNumber: reqStr(),
+    status: reqStr(),
     aircraftRegistration: reqStr(),
-    maintenanceCategory: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -387,13 +495,13 @@ export const actionRecordAirworthinessCheck = defineCreateObjectAction({
   objectType: objAirworthinessCheck,
   apiName: "record-airworthiness-check",
   displayName: "Record Airworthiness Check",
-  description: "Logs a completed airworthiness verification with result, inspector, and grounding decision.",
+  description: "Records a new airworthiness certification event with inspector, result, and findings.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     checkType: reqStr(),
+    checkDate: reqTs(),
     result: reqStr(),
-    inspectorId: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -406,13 +514,13 @@ export const actionRegisterWorkerBundle = defineCreateObjectAction({
   objectType: objWorkerBundle,
   apiName: "register-worker-bundle",
   displayName: "Register Worker Bundle",
-  description: "Registers a compiled bundle artifact with its source namespace, build tool, and deployment status.",
+  description: "Registers a new maintenance worker or crew with license and qualification details.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    bundlePath: reqStr(),
-    sourceNamespace: reqStr(),
-    buildTool: reqStr(),
+    workerName: reqStr(),
+    licenseNumber: reqStr(),
+    qualificationLevel: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -425,13 +533,32 @@ export const actionVerifyMigration = defineCreateObjectAction({
   objectType: objMigrationRecord,
   apiName: "verify-migration",
   displayName: "Verify Migration",
-  description: "Marks a migration record as verified after verify-docs-claims passes, confirming bundle/main/namespace alignment.",
+  description: "Runs post-migration verification and updates the verificationPassed flag and validation digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    adrId: reqStr(),
-    fromStack: reqStr(),
-    toStack: reqStr(),
+    migrationId: reqStr(),
+    sourceRuntime: reqStr(),
+    targetRuntime: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionDeactivateRouteHandler = defineCreateObjectAction({
+  objectType: objRouteHandler,
+  apiName: "deactivate-route-handler",
+  displayName: "Deactivate Route Handler",
+  description: "Sets a route handler to inactive, preventing further request dispatch to it.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    routePath: reqStr(),
+    handlerNamespace: reqStr(),
+    httpMethod: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

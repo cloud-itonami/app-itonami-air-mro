@@ -1,5 +1,6 @@
 export {
   createWorkOrder,
+  deactivateRouteHandler,
   recordAirworthinessCheck,
   registerWorkerBundle,
   updateWorkOrderStatus,
@@ -13,7 +14,9 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   AirworthinessCheck,
   ComponentRecord,
+  RepositoryAnchor,
   MigrationRecord,
+  SekaiShushuDomain,
   RouteHandler,
   WorkerBundle,
   WorkOrder,

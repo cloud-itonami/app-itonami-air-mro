@@ -11,20 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerWorkerBundle {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    buildTool: {
-      displayName: 'BuildTool';
+    activeAssignments: {
+      displayName: 'ActiveAssignments';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'integer';
     };
-    bundlePath: {
-      displayName: 'BundlePath';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    compatibilityDate: {
-      displayName: 'CompatibilityDate';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -59,20 +53,38 @@ export namespace registerWorkerBundle {
       nullable: false;
       type: 'string';
     };
-    isDeployed: {
-      displayName: 'IsDeployed';
+    isCertified: {
+      displayName: 'IsCertified';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    sourceNamespace: {
-      displayName: 'SourceNamespace';
+    licenseNumber: {
+      displayName: 'LicenseNumber';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    targetFormat: {
-      displayName: 'TargetFormat';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    qualificationLevel: {
+      displayName: 'QualificationLevel';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    registeredDate: {
+      displayName: 'RegisteredDate';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -89,17 +101,21 @@ export namespace registerWorkerBundle {
       nullable: false;
       type: 'string';
     };
+    workerName: {
+      displayName: 'WorkerName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
   };
 
   /**
-   * Registers a compiled bundle artifact with its source namespace, build tool, and deployment status.
+   * Registers a new maintenance worker or crew with license and qualification details.
    */
   export interface Params {
-    readonly buildTool: ActionParam.PrimitiveType<'string'>;
+    readonly activeAssignments?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly bundlePath: ActionParam.PrimitiveType<'string'>;
-
-    readonly compatibilityDate?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -111,21 +127,29 @@ export namespace registerWorkerBundle {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDeployed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isCertified?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly sourceNamespace: ActionParam.PrimitiveType<'string'>;
+    readonly licenseNumber: ActionParam.PrimitiveType<'string'>;
 
-    readonly targetFormat?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly qualificationLevel: ActionParam.PrimitiveType<'string'>;
+
+    readonly registeredDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly workerName: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a compiled bundle artifact with its source namespace, build tool, and deployment status.
+     * Registers a new maintenance worker or crew with license and qualification details.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerWorkerBundle.Params,
@@ -140,30 +164,33 @@ export namespace registerWorkerBundle {
 }
 
 /**
- * Registers a compiled bundle artifact with its source namespace, build tool, and deployment status.
+ * Registers a new maintenance worker or crew with license and qualification details.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} buildTool
- * @param {ActionParam.PrimitiveType<"string">} bundlePath
- * @param {ActionParam.PrimitiveType<"string">} [compatibilityDate]
+ * @param {ActionParam.PrimitiveType<"integer">} [activeAssignments]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isDeployed]
- * @param {ActionParam.PrimitiveType<"string">} sourceNamespace
- * @param {ActionParam.PrimitiveType<"string">} [targetFormat]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isCertified]
+ * @param {ActionParam.PrimitiveType<"string">} licenseNumber
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} qualificationLevel
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredDate]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} workerName
  */
 export interface registerWorkerBundle extends ActionDefinition<registerWorkerBundle.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerWorkerBundle';
-    description: 'Registers a compiled bundle artifact with its source namespace, build tool, and deployment status.';
+    description: 'Registers a new maintenance worker or crew with license and qualification details.';
     displayName: 'Register Worker Bundle';
     modifiedEntities: {
       WorkerBundle: {

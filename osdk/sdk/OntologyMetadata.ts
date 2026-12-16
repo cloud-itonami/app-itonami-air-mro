@@ -1,5 +1,5 @@
 export type $ExpectedClientVersion = '2.96.0';
-export const $osdkMetadata = { extraUserAgent: '@itonami/air-mro-appview-osdk/1' };
+export const $osdkMetadata = { extraUserAgent: '@itonami/air-mro-osdk/1' };
 
 export const $ontologyRid = 'ri.ontology.main.ontology.cloud-itonami-app-itonami-air-mro-v1';
 /**

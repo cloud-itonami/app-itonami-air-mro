@@ -11,10 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordAirworthinessCheck {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    checkedAt: {
-      displayName: 'CheckedAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    certificateNumber: {
+      displayName: 'CertificateNumber';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    checkDate: {
+      displayName: 'CheckDate';
+      multiplicity: false;
+      nullable: false;
       type: 'timestamp';
     };
     checkType: {
@@ -62,14 +74,20 @@ export namespace recordAirworthinessCheck {
     inspectorId: {
       displayName: 'InspectorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    isGrounded: {
-      displayName: 'IsGrounded';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     result: {
       displayName: 'Result';
@@ -92,10 +110,14 @@ export namespace recordAirworthinessCheck {
   };
 
   /**
-   * Logs a completed airworthiness verification with result, inspector, and grounding decision.
+   * Records a new airworthiness certification event with inspector, result, and findings.
    */
   export interface Params {
-    readonly checkedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly certificateNumber?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly checkDate: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly checkType: ActionParam.PrimitiveType<'string'>;
 
@@ -111,9 +133,11 @@ export namespace recordAirworthinessCheck {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly inspectorId: ActionParam.PrimitiveType<'string'>;
+    readonly inspectorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly isGrounded?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly result: ActionParam.PrimitiveType<'string'>;
 
@@ -125,7 +149,7 @@ export namespace recordAirworthinessCheck {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Logs a completed airworthiness verification with result, inspector, and grounding decision.
+     * Records a new airworthiness certification event with inspector, result, and findings.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordAirworthinessCheck.Params,
@@ -140,13 +164,15 @@ export namespace recordAirworthinessCheck {
 }
 
 /**
- * Logs a completed airworthiness verification with result, inspector, and grounding decision.
+ * Records a new airworthiness certification event with inspector, result, and findings.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [checkedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [certificateNumber]
+ * @param {ActionParam.PrimitiveType<"timestamp">} checkDate
  * @param {ActionParam.PrimitiveType<"string">} checkType
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
@@ -154,8 +180,9 @@ export namespace recordAirworthinessCheck {
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"integer">} [findingsCount]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} inspectorId
- * @param {ActionParam.PrimitiveType<"boolean">} [isGrounded]
+ * @param {ActionParam.PrimitiveType<"string">} [inspectorId]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} result
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -163,7 +190,7 @@ export namespace recordAirworthinessCheck {
 export interface recordAirworthinessCheck extends ActionDefinition<recordAirworthinessCheck.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordAirworthinessCheck';
-    description: 'Logs a completed airworthiness verification with result, inspector, and grounding decision.';
+    description: 'Records a new airworthiness certification event with inspector, result, and findings.';
     displayName: 'Record Airworthiness Check';
     modifiedEntities: {
       AirworthinessCheck: {

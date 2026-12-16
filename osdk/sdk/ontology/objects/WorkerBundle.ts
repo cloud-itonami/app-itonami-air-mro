@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { RouteHandler } from './RouteHandler.js';
+import type { WorkOrder } from './WorkOrder.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,43 +17,40 @@ import type {
 
 export namespace WorkerBundle {
   export type PropertyKeys =
-    | 'buildTool'
-    | 'bundlePath'
-    | 'compatibilityDate'
+    | 'activeAssignments'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDeployed'
-    | 'sourceNamespace'
-    | 'targetFormat'
+    | 'isCertified'
+    | 'licenseNumber'
+    | 'ontologyVerificationState'
+    | 'qualificationLevel'
+    | 'registeredDate'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'workerName';
 
   export interface Links {
-    readonly routeHandlers: $SingleLinkAccessor<RouteHandler>;
+    readonly assignedWorkerBundles: $SingleLinkAccessor<WorkOrder>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BuildTool'
+     *   display name: 'ActiveAssignments'
      */
-    readonly buildTool: $PropType['string'] | undefined;
+    readonly activeAssignments: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BundlePath'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly bundlePath: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CompatibilityDate'
-     */
-    readonly compatibilityDate: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,21 +84,39 @@ export namespace WorkerBundle {
     /**
      *   property status: active
      *
-     *   display name: 'IsDeployed'
+     *   display name: 'IsCertified'
      */
-    readonly isDeployed: $PropType['boolean'] | undefined;
+    readonly isCertified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceNamespace'
+     *   display name: 'LicenseNumber'
      */
-    readonly sourceNamespace: $PropType['string'] | undefined;
+    readonly licenseNumber: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetFormat'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly targetFormat: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'QualificationLevel'
+     */
+    readonly qualificationLevel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredDate'
+     */
+    readonly registeredDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -114,6 +129,12 @@ export namespace WorkerBundle {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WorkerName'
+     */
+    readonly workerName: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -144,7 +165,7 @@ export interface WorkerBundle extends $ObjectTypeDefinition {
     strictProps: WorkerBundle.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WorkerBundle';
-    description: 'A compiled ClojureScript or TypeScript bundle artifact deployed to Cloudflare Workers, tracked for build provenance and deployment integrity.';
+    description: 'A registered maintenance worker or crew bundle with qualifications, certifications, and assignment history.';
     displayName: 'Worker Bundle';
     icon: {
       type: 'blueprint';
@@ -153,13 +174,13 @@ export interface WorkerBundle extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      routeHandlers: $ObjectMetadata.Link<RouteHandler, false>;
+      assignedWorkerBundles: $ObjectMetadata.Link<WorkOrder, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -168,21 +189,15 @@ export interface WorkerBundle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BuildTool'
+       *   display name: 'ActiveAssignments'
        */
-      buildTool: $PropertyDef<'string', 'nullable', 'single'>;
+      activeAssignments: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BundlePath'
+       *   display name: 'CanonicalTargetId'
        */
-      bundlePath: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CompatibilityDate'
-       */
-      compatibilityDate: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,21 +231,39 @@ export interface WorkerBundle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDeployed'
+       *   display name: 'IsCertified'
        */
-      isDeployed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isCertified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceNamespace'
+       *   display name: 'LicenseNumber'
        */
-      sourceNamespace: $PropertyDef<'string', 'nullable', 'single'>;
+      licenseNumber: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetFormat'
+       *   display name: 'OntologyVerificationState'
        */
-      targetFormat: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'QualificationLevel'
+       */
+      qualificationLevel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredDate'
+       */
+      registeredDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -243,6 +276,12 @@ export interface WorkerBundle extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WorkerName'
+       */
+      workerName: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.WorkerBundle';
     status: 'ACTIVE';

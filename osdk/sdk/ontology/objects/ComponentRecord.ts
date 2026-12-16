@@ -18,32 +18,41 @@ import type {
 
 export namespace ComponentRecord {
   export type PropertyKeys =
-    | 'componentType'
+    | 'canonicalTargetId'
+    | 'componentName'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isServiceable'
-    | 'lifecycleCycles'
-    | 'lifecycleHours'
+    | 'installedOn'
+    | 'ontologyVerificationState'
     | 'partNumber'
+    | 'removedOn'
+    | 'repositoryAnchorId'
     | 'serialNumber'
+    | 'totalCycles'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly airworthinessChecks: AirworthinessCheck.ObjectSet;
-    readonly workOrders: $SingleLinkAccessor<WorkOrder>;
+    readonly coveringWorkOrders: $SingleLinkAccessor<WorkOrder>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ComponentType'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly componentType: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ComponentName'
+     */
+    readonly componentName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -77,21 +86,15 @@ export namespace ComponentRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsServiceable'
+     *   display name: 'InstalledOn'
      */
-    readonly isServiceable: $PropType['boolean'] | undefined;
+    readonly installedOn: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LifecycleCycles'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lifecycleCycles: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LifecycleHours'
-     */
-    readonly lifecycleHours: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,9 +104,27 @@ export namespace ComponentRecord {
     /**
      *   property status: active
      *
+     *   display name: 'RemovedOn'
+     */
+    readonly removedOn: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'SerialNumber'
      */
     readonly serialNumber: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalCycles'
+     */
+    readonly totalCycles: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +167,7 @@ export interface ComponentRecord extends $ObjectTypeDefinition {
     strictProps: ComponentRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ComponentRecord';
-    description: 'A tracked aircraft component with lifecycle data, used for traceability and spare-parts management within the MRO domain.';
+    description: 'A traceable aircraft component with lifecycle history, serial numbers, and maintenance events.';
     displayName: 'Component Record';
     icon: {
       type: 'blueprint';
@@ -155,14 +176,14 @@ export interface ComponentRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       airworthinessChecks: $ObjectMetadata.Link<AirworthinessCheck, true>;
-      workOrders: $ObjectMetadata.Link<WorkOrder, false>;
+      coveringWorkOrders: $ObjectMetadata.Link<WorkOrder, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,9 +192,15 @@ export interface ComponentRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ComponentType'
+       *   display name: 'CanonicalTargetId'
        */
-      componentType: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ComponentName'
+       */
+      componentName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,21 +234,15 @@ export interface ComponentRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsServiceable'
+       *   display name: 'InstalledOn'
        */
-      isServiceable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      installedOn: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LifecycleCycles'
+       *   display name: 'OntologyVerificationState'
        */
-      lifecycleCycles: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LifecycleHours'
-       */
-      lifecycleHours: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,9 +252,27 @@ export interface ComponentRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'RemovedOn'
+       */
+      removedOn: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'SerialNumber'
        */
       serialNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalCycles'
+       */
+      totalCycles: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
